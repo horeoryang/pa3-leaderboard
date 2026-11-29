@@ -1,16 +1,18 @@
-# PA3 리더보드 초안
+# PA3 참고용 리더보드
 
-Google 응답 시트의 웹 게시 CSV를 읽어 집계하고 GitHub Pages에 결과만 게시합니다. CSV 주소를 아는 사람은 제출 원본을 볼 수 있으므로 민감한 정보를 수집하지 마세요. 실제 평가 결과의 필드와 공식 해시가 확정되면 형식을 맞춰야 합니다. 현재 코드는 점수가 높을수록 우수하다고 가정합니다.
+PA3 skeleton의 제출 JSON을 Google Form 응답 시트에서 읽어 집계하고 GitHub Pages에 표시합니다. 리더보드는 채점에 사용하지 않습니다. 학생 제출기는 이 저장소가 아닌 PA3 skeleton의 `submit.py`입니다.
 
-응답 항목 ID: `entry.1550998399`. JSON 형식은 `example.json`을 참고하세요. `code`, `eval_hash`, `manifest_hash`가 설정과 일치하는 제출만 집계합니다. 원본 ID와 공통 코드는 게시하지 않습니다.
+Form 응답 탭의 CSV는 웹에 게시되어 있으며 주소를 아는 사람은 모든 원본 응답을 볼 수 있습니다. 닉네임에 개인정보를 쓰지 마세요. CSV 주소와 원본 응답은 저장소에 넣지 마세요. 랜덤 ID는 닉네임 중복 구분용이며 인증 또는 위조 방지 수단이 아닙니다.
 
-`submit.py`는 위 JSON 스키마를 가정한 임시 제출기입니다. 실제 skeleton의 결과와 연결하고 공식 해시를 고정한 뒤 학생에게 배포해야 합니다. `--dry-run`으로 전송 없이 확인할 수 있습니다. Google Form의 비공식 POST 방식이므로 실제 제출 후 시트에서 수신을 검증해야 합니다.
+## 설정
 
-## 배포 준비
+- GitHub Actions secret `SHEET_CSV_URL`: 웹 게시된 응답 시트 CSV 주소.
+- Actions variables `EVAL_HASH`, `MANIFEST_HASH`: 공식 평가 설정 및 manifest의 SHA-256. 평가 가중치가 바뀌면 갱신해야 합니다.
+- 선택 variable `FLOPS_LIMIT`: 조교가 정한 FLOPs 한도. 비어 있으면 한도 미정으로 표시합니다. 학습 시간 한도는 현재 14,400초입니다.
+- `moderation.json`: 차단할 닉네임과 전체 client ID. JSON 파일은 공개되므로 민감한 내용을 넣지 마세요.
+- GitHub Pages 소스는 GitHub Actions로 설정합니다. 매시 17분에 실행되며, 수동 실행 시 빈 화면 미리보기를 선택할 수 있습니다.
 
-1. 응답 시트를 CSV로 웹에 게시합니다. 게시 URL을 아는 사람은 공통 코드를 포함한 모든 응답을 볼 수 있습니다.
-2. Actions secrets에 `CLASS_CODE`, `SHEET_CSV_URL`, variables에 `EVAL_HASH`, `MANIFEST_HASH`를 등록합니다. CSV 주소를 공개 저장소에 커밋하지 마세요. Pages 소스를 GitHub Actions로 설정합니다.
-3. 시트 시간대가 서울인지 확인하고 Actions에서 수동 실행해 Form → 시트 → Pages 전체를 시험합니다. 이후 매시 자동으로 갱신됩니다. 실패 시 기존 Pages는 유지됩니다.
+집계기는 현재 skeleton의 schema 1, `client_id`, `flops_used`, `train_time_s`, `eval_config_sha256`, `manifest_sha256` 형식을 읽습니다. 음수 종합 점수 및 1보다 큰 LPIPS를 허용합니다. 같은 닉네임과 ID의 최고 점수를 표시하며, ID별 하루 최초 10개 제출만 집계합니다. 예산 초과는 제외하지 않고 표시합니다. Sheet 시간대가 한국 시간인지 확인하세요.
 
-제출 내용은 위조될 수 있습니다. 하루 제한은 집계에서만 적용되며 Form에 대한 입력 자체를 막지 않습니다. 이 리더보드는 채점용이 아닙니다.
+집계기는 공통 코드를 확인하지 않습니다. 기존 skeleton 제출기가 `class_code`를 전송할 수 있으므로 skeleton 쪽에서 해당 필드를 제거하기 전까지는 그 값이 응답 원본에 남을 수 있습니다.
 
