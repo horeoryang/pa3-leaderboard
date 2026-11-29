@@ -1,2 +1,2 @@
-{"code":"CLASS_CODE","nickname":"example","user_id":"random-stable-id","score":0.8,"psnr":30,"ssim":0.9,"lpips":0.1,"flops":100,"flops_limit":200,"training_seconds":3600,"eval_hash":"official-eval-hash","manifest_hash":"official-manifest-hash"}
+{"schema":1,"nickname":"example","client_id":"0123456789abcdef0123456789abcdef","score":42.56,"psnr":23.9,"ssim":0.8635,"lpips":0.2418,"flops_used":222750000000000,"train_time_s":563.7,"stop_reason":"time_next_epoch","eval_config_sha256":"7ea265f87cac4774bb779390de2520d2b6c1f4439e1b6b57b3c43c277d9ca449","manifest_sha256":"b725f61107ccfd5f059d424923819af9fc876ce4cd5c4274893acbb0a52b3f40","skeleton_version":"example"}
 
