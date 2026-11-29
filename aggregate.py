@@ -3,7 +3,8 @@ import io
 import json
 import math
 import os
-from urllib.parse import quote
+import urllib.request
+from urllib.parse import urlparse
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -63,26 +64,20 @@ def aggregate(data, code, eval_hash, manifest_hash, blocked, limit=10):
 
 
 def main():
-    from google.oauth2 import service_account
-    from google.auth.transport.requests import AuthorizedSession
-    info = json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON'])
-    credentials = service_account.Credentials.from_service_account_info(
-        info, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly'])
-    sheet_id = os.environ['SHEET_ID']
-    if not sheet_id.replace('-', '').replace('_', '').isalnum():
-        raise ValueError('Invalid spreadsheet ID')
-    sheet_range = "'설문지 응답 시트1'!A:B"
-    url = f'https://sheets.googleapis.com/v4/spreadsheets/{sheet_id}/values/{quote(sheet_range, safe="")}'
-    response = AuthorizedSession(credentials).get(url, timeout=30)
-    response.raise_for_status()
-    values = response.json().get('values', [])
-    if not values:
-        raise ValueError('Sheet has no header')
-    buffer = io.StringIO(newline='')
-    csv.writer(buffer).writerows(values)
+    url = os.environ['SHEET_CSV_URL']
+    parsed_url = urlparse(url)
+    if parsed_url.scheme != 'https' or parsed_url.hostname != 'docs.google.com':
+        raise ValueError('Unexpected CSV URL')
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            data = response.read(10000001)
+    except Exception:
+        raise RuntimeError('Could not fetch published CSV') from None
+    if len(data) > 10000000:
+        raise ValueError('CSV is too large')
     with open('moderation.json', encoding='utf-8') as f:
         blocked = json.load(f)
-    result = aggregate(buffer.getvalue(), os.environ.get('CLASS_CODE'), os.environ.get('EVAL_HASH'), os.environ.get('MANIFEST_HASH'), blocked)
+    result = aggregate(data.decode('utf-8-sig'), os.environ.get('CLASS_CODE'), os.environ.get('EVAL_HASH'), os.environ.get('MANIFEST_HASH'), blocked)
     with open('site/leaderboard.json', 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, allow_nan=False)
 
