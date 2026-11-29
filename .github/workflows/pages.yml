@@ -6,6 +6,10 @@ on:
         description: '빈 리더보드 미리보기 (실제 집계 제외)'
         type: boolean
         default: false
+      validate_only:
+        description: '시트 집계만 확인하고 게시하지 않기'
+        type: boolean
+        default: false
   schedule:
     - cron: '17 * * * *'
 permissions:
@@ -35,8 +39,10 @@ jobs:
           MANIFEST_HASH: ${{ vars.MANIFEST_HASH }}
           FLOPS_LIMIT: ${{ vars.FLOPS_LIMIT }}
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !inputs.validate_only }}
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+        if: ${{ !inputs.validate_only }}
 
