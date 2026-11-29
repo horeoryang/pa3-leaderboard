@@ -10,7 +10,7 @@ Form 응답 탭의 CSV는 웹에 게시되어 있으며 주소를 아는 사람�
 - Actions variables `EVAL_HASH`, `MANIFEST_HASH`: 공식 평가 설정 및 manifest의 SHA-256. 평가 가중치가 바뀌면 갱신해야 합니다.
 - 선택 variable `FLOPS_LIMIT`: 조교가 정한 FLOPs 한도. 비어 있으면 한도 미정으로 표시합니다. 학습 시간 한도는 현재 14,400초입니다.
 - `moderation.json`: 차단할 닉네임과 전체 client ID. JSON 파일은 공개되므로 민감한 내용을 넣지 마세요.
-- GitHub Pages 소스는 GitHub Actions로 설정합니다. 약 15분 간격으로 실행되며, GitHub 또는 Google Sheets의 지연이 발생할 수 있습니다. 수동 실행 시 빈 화면 미리보기를 선택할 수 있습니다.
+- GitHub Pages 소스는 GitHub Actions로 설정합니다. 약 5분 간격으로 실행되며, GitHub 또는 Google Sheets의 지연이 발생할 수 있습니다. 수동 실행 시 빈 화면 미리보기를 선택할 수 있습니다.
 
 집계기는 현재 skeleton의 schema 1, `client_id`, `flops_used`, `train_time_s`, `eval_config_sha256`, `manifest_sha256` 형식을 읽습니다. 음수 종합 점수 및 1보다 큰 LPIPS를 허용합니다. 같은 닉네임과 ID의 최고 점수를 표시하며, ID별 하루 최초 10개 제출만 집계합니다. 예산 초과는 제외하지 않고 표시합니다. Sheet 시간대가 한국 시간인지 확인하세요.
 
