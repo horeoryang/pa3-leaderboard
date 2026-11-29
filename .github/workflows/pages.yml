@@ -26,13 +26,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m unittest -v test_aggregate
       - run: python aggregate.py
         if: ${{ !inputs.preview }}
         env:
           SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
-          CLASS_CODE: ${{ secrets.CLASS_CODE }}
           EVAL_HASH: ${{ vars.EVAL_HASH }}
           MANIFEST_HASH: ${{ vars.MANIFEST_HASH }}
+          FLOPS_LIMIT: ${{ vars.FLOPS_LIMIT }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
