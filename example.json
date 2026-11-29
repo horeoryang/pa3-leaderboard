@@ -1,0 +1,2 @@
+{"code":"CLASS_CODE","nickname":"example","user_id":"random-stable-id","score":0.8,"psnr":30,"ssim":0.9,"lpips":0.1,"flops":100,"flops_limit":200,"training_seconds":3600,"eval_hash":"official-eval-hash","manifest_hash":"official-manifest-hash"}
+
