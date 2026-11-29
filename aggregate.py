@@ -112,6 +112,7 @@ def main():
     result = aggregate(data.decode('utf-8-sig'), os.environ.get('EVAL_HASH'),
                        os.environ.get('MANIFEST_HASH'), blocked,
                        flops_limit=float(flop_cap) if flop_cap else None)
+    print(f"Validated leaderboard entries: {len(result['entries'])}")
     with open('site/leaderboard.json', 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, allow_nan=False)
 
