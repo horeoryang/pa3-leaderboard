@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '1-56/5 * * * *'
 permissions:
   contents: read
   pages: write
