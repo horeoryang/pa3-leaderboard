@@ -1,6 +1,11 @@
 name: Update leaderboard
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: '빈 리더보드 미리보기 (실제 집계 제외)'
+        type: boolean
+        default: false
   schedule:
     - cron: '17 * * * *'
 permissions:
@@ -22,6 +27,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python aggregate.py
+        if: ${{ !inputs.preview }}
         env:
           SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
           CLASS_CODE: ${{ secrets.CLASS_CODE }}
