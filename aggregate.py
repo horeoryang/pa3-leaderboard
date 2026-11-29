@@ -64,7 +64,21 @@ def aggregate(data, eval_hash, manifest_hash, blocked, limit=10, flops_limit=Non
                 continue
             if nick in blocked.get('nicknames', []) or uid in blocked.get('client_ids', []):
                 continue
+            excluded = (row.get('공개 제외(제외 입력)') or '').strip().lower()
+            if excluded not in ('', '아니오', 'no', 'false', '0'):
+                continue
+            original_nick = nick
+            override_nick = (row.get('닉네임 수정(선택)') or '').strip()
+            if override_nick:
+                if len(override_nick) > 20:
+                    continue
+                nick = override_nick
             score = number(p['score'], nonnegative=False)
+            override_score = (row.get('점수 수정(선택)') or '').strip().replace(',', '')
+            if override_score:
+                score = float(override_score)
+                if not math.isfinite(score):
+                    continue
             psnr = number(p['psnr'], nonnegative=False)
             ssim = number(p['ssim'], nonnegative=False)
             lpips = number(p['lpips'])
@@ -72,7 +86,7 @@ def aggregate(data, eval_hash, manifest_hash, blocked, limit=10, flops_limit=Non
             seconds = number(p['train_time_s'])
             if not -1 <= ssim <= 1:
                 continue
-            record = {'nickname': nick, 'client_id': uid, 'score': score, 'psnr': psnr,
+            record = {'nickname': nick, '_original_nickname': original_nick, 'client_id': uid, 'score': score, 'psnr': psnr,
                       'ssim': ssim, 'lpips': lpips, 'flops': flops, 'flops_limit': flops_limit,
                       'training_seconds': seconds, 'time_limit': time_limit,
                       'over_budget': seconds > time_limit or (flops_limit is not None and flops > flops_limit),
@@ -85,12 +99,13 @@ def aggregate(data, eval_hash, manifest_hash, blocked, limit=10, flops_limit=Non
         counts[(record['client_id'], dt.date())] += 1
         if counts[(record['client_id'], dt.date())] > limit:
             continue
-        key = (record['nickname'], record['client_id'])
+        key = (record['_original_nickname'], record['client_id'])
         if key not in best or record['score'] > best[key]['score']:
             best[key] = record
     entries = sorted(best.values(), key=lambda r: (-r['score'], r['submitted_at']))
     for record in entries:
         record['user_id'] = record.pop('client_id')[:4]
+        del record['_original_nickname']
     return {'updated_at': datetime.now(timezone.utc).isoformat(), 'entries': entries}
 
 
@@ -106,10 +121,15 @@ def main():
         raise RuntimeError('Could not fetch published CSV') from None
     if len(data) > 10000000:
         raise ValueError('CSV is too large')
+    decoded = data.decode('utf-8-sig')
+    headers = csv.DictReader(io.StringIO(decoded)).fieldnames or []
+    required_controls = {'공개 제외(제외 입력)', '닉네임 수정(선택)', '점수 수정(선택)'}
+    if not required_controls.issubset(headers):
+        raise ValueError('Sheet management columns are missing; not publishing')
     with open('moderation.json', encoding='utf-8') as f:
         blocked = json.load(f)
     flop_cap = os.environ.get('FLOPS_LIMIT', '').strip()
-    result = aggregate(data.decode('utf-8-sig'), os.environ.get('EVAL_HASH'),
+    result = aggregate(decoded, os.environ.get('EVAL_HASH'),
                        os.environ.get('MANIFEST_HASH'), blocked,
                        flops_limit=float(flop_cap) if flop_cap else None)
     print(f"Validated leaderboard entries: {len(result['entries'])}")
