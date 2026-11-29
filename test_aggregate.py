@@ -52,6 +52,21 @@ class AggregateTests(unittest.TestCase):
         with self.assertRaises(ValueError): aggregate('wrong\n', EVAL, MANIFEST, {})
         with self.assertRaises(ValueError): aggregate(sheet([]), '', MANIFEST, {})
 
+    def test_sheet_controls(self):
+        out = io.StringIO(newline='')
+        writer = csv.writer(out)
+        writer.writerow(['타임스탬프', 'PA3 Score', '공개 제외(제외 입력)', '닉네임 수정(선택)', '점수 수정(선택)'])
+        writer.writerow(['2026. 11. 29 오후 1:20:00', json.dumps(BASE), '', '별명', '-12.5'])
+        entries = aggregate(out.getvalue(), EVAL, MANIFEST, {})['entries']
+        self.assertEqual((entries[0]['nickname'], entries[0]['score']), ('별명', -12.5))
+        self.assertNotIn('_original_nickname', entries[0])
+        for exclude, score in [('제외', ''), ('', 'NaN'), ('실수', '')]:
+            out = io.StringIO(newline='')
+            writer = csv.writer(out)
+            writer.writerow(['타임스탬프', 'PA3 Score', '공개 제외(제외 입력)', '닉네임 수정(선택)', '점수 수정(선택)'])
+            writer.writerow(['2026. 11. 29 오후 1:20:00', json.dumps(BASE), exclude, '', score])
+            self.assertEqual(aggregate(out.getvalue(), EVAL, MANIFEST, {})['entries'], [])
+
 
 if __name__ == '__main__':
     unittest.main()
