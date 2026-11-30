@@ -37,10 +37,10 @@ def timestamp(value):
     raise ValueError('unknown timestamp format')
 
 
-def aggregate(data, eval_hash, manifest_hash, blocked, limit=10, flops_limit=None, time_limit=14400):
+def aggregate(data, eval_hash, manifest_hash, blocked, limit=10, flops_limit=None):
     if not all(isinstance(h, str) and HASH.fullmatch(h) for h in (eval_hash, manifest_hash)):
         raise ValueError('Official hashes must be 64 lowercase hex characters')
-    if limit < 1 or time_limit <= 0 or (flops_limit is not None and flops_limit <= 0):
+    if limit < 1 or (flops_limit is not None and flops_limit <= 0):
         raise ValueError('Invalid limits')
     reader = csv.DictReader(io.StringIO(data))
     fields = reader.fieldnames or []
@@ -88,8 +88,8 @@ def aggregate(data, eval_hash, manifest_hash, blocked, limit=10, flops_limit=Non
                 continue
             record = {'nickname': nick, '_original_nickname': original_nick, 'client_id': uid, 'score': score, 'psnr': psnr,
                       'ssim': ssim, 'lpips': lpips, 'flops': flops, 'flops_limit': flops_limit,
-                      'training_seconds': seconds, 'time_limit': time_limit,
-                      'over_budget': seconds > time_limit or (flops_limit is not None and flops > flops_limit),
+                      'training_seconds': seconds, 'time_limit': None,
+                      'over_budget': flops_limit is not None and flops > flops_limit,
                       'submitted_at': dt.isoformat()}
             rows.append((dt, record))
         except (KeyError, ValueError, TypeError, AttributeError, OverflowError, RecursionError):

@@ -20,7 +20,7 @@ function aggregate(table,blocked){
   const changed=String(value(row,'점수 수정(선택)')).trim().replaceAll(',','');const score=changed?Number(changed):p.score;
   if(!num(p.score,true)||!num(score,true)||!num(p.psnr,true)||!num(p.ssim,true)||p.ssim < -1||p.ssim > 1||!num(p.lpips)||!num(p.flops_used)||!num(p.train_time_s))continue;
   const m=/^Date\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+)\)$/.exec(String(value(row,'타임스탬프')));if(!m)continue;const d=m.slice(1).map(Number);const millis=Date.UTC(d[0],d[1],d[2],d[3]-9,d[4],d[5]);if(!Number.isFinite(millis))continue;
-  valid.push({nickname:override||nick,original:nick,client_id:uid,user_id:uid.slice(0,4),score,psnr:p.psnr,ssim:p.ssim,lpips:p.lpips,flops:p.flops_used,flops_limit:null,training_seconds:p.train_time_s,over_budget:p.train_time_s>14400,submitted_at:new Date(millis).toISOString(),dateKey:d.slice(0,3).join('-'),millis});
+  valid.push({nickname:override||nick,original:nick,client_id:uid,user_id:uid.slice(0,4),score,psnr:p.psnr,ssim:p.ssim,lpips:p.lpips,flops:p.flops_used,flops_limit:null,training_seconds:p.train_time_s,over_budget:false,submitted_at:new Date(millis).toISOString(),dateKey:d.slice(0,3).join('-'),millis});
  }catch(_){continue}}
  valid.sort((a,b)=>a.millis-b.millis);const counts=new Map(),best=new Map();for(const e of valid){const day=e.client_id+'|'+e.dateKey;counts.set(day,(counts.get(day)||0)+1);if(counts.get(day)>10)continue;const key=JSON.stringify([e.original,e.client_id]),old=best.get(key);if(!old||e.score>old.score)best.set(key,e)}return [...best.values()].sort((a,b)=>b.score-a.score||a.millis-b.millis)
 }

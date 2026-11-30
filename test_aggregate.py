@@ -45,7 +45,9 @@ class AggregateTests(unittest.TestCase):
         rows.append(('2026. 11. 29 오후 1:20:00', json.dumps(p)))
         entries = aggregate(sheet(rows), EVAL, MANIFEST, {})['entries']
         self.assertEqual([e['score'] for e in entries], [9, 5])
-        self.assertTrue(entries[0]['over_budget'])
+        self.assertFalse(entries[0]['over_budget'])
+        limited = aggregate(sheet(rows), EVAL, MANIFEST, {}, flops_limit=1)['entries']
+        self.assertTrue(limited[0]['over_budget'])
         self.assertEqual(len(aggregate(sheet(rows), EVAL, MANIFEST, {'client_ids':['f'*32]})['entries']), 1)
 
     def test_invalid_header_and_missing_hash_fail_closed(self):
